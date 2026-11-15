@@ -21,6 +21,4 @@ def loadListings(path, n=None):
     frame = frame.reset_index(drop = True)
     return frame
 
-if __name__ == "__main__":
-    df = loadListings("data/train.tsv", 10)
-    print(df.shape)
+
