@@ -17,3 +17,6 @@ benchmarks/results/
 .DS_Store
 .vscode/
 .env
+
+# Personal reference notes (copied from Obsidian; kept local, not committed)
+notes/
