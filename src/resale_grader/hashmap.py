@@ -32,3 +32,21 @@ class HashMap:
         self.values[index] = value
         self.size += 1
 
+
+    def get(self, key):
+        #find start
+        index = self.hash(key)
+        startIndex = index
+
+        #search
+        while self.keys[index] is not None:
+            if self.keys[index] == key:
+                return self.values[index]
+
+            index = (index + 1) % self.capacity
+            #prevent infinite loop
+            if index == startIndex:
+                return None
+
+        return None
+

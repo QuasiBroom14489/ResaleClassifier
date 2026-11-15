@@ -9,3 +9,24 @@ class TestHashMap(unittest.TestCase):
 
         self.assertEqual(m.size, 1)
         self.assertEqual(m.values.count(20), 1)
+
+    def testGet(self):
+        m = HashMap()
+        m.put("nike", 100)
+        m.put("adidas", 200)
+
+        self.assertEqual(m.get("nike"), 100)
+        self.assertEqual(m.get("adidas"), 200)
+        self.assertIsNone(m.get("puma"))
+
+    def testCollision(self):
+        m = HashMap()
+        m.hash = lambda key:0
+
+        m.put("nike", 100)
+        m.put("adidas", 200)
+
+        self.assertEqual(m.get("nike"), 100)
+        self.assertEqual(m.get("adidas"), 200)
+
+    
