@@ -18,6 +18,9 @@ class HashMap:
     #linear probing and wrap around 
 
     def put(self, key, value):
+        if (self.size+1)/self.capacity > 0.7:
+            self.resize()
+
         index = self.hash(key)
 
         while self.keys[index] is not None:
@@ -49,4 +52,26 @@ class HashMap:
                 return None
 
         return None
+
+    def loadFactor(self) -> int:
+        return (self.size +1)/self.capacity
+
+    # Save existing keys and values
+    # Double the capacity
+    # Create new empty arrays
+    # Reinsert every key-value pair
+
+    def resize(self):
+        oldKeys = self.keys
+        oldValues = self.values
+
+        self.capacity *= 2
+        self.keys = [None] * self.capacity
+        self.values = [None] * self.capacity
+        self.size = 0
+
+        for i in range(len(oldKeys)):
+            if oldKeys[i] is not None:
+                self.put(oldKeys[i], oldValues[i])
+
 

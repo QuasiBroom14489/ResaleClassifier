@@ -29,4 +29,15 @@ class TestHashMap(unittest.TestCase):
         self.assertEqual(m.get("nike"), 100)
         self.assertEqual(m.get("adidas"), 200)
 
+    def testResize(self):
+        m = HashMap()
+
+        for i in range(6):
+            m.put(str(i), i)
+
+        self.assertEqual(m.capacity, 16)
+        self.assertEqual(m.size, 6)
+        for i in range(6):
+            self.assertEqual(m.get(str(i)), i)
+
     
