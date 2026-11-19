@@ -1,4 +1,8 @@
 class HashMap:
+
+    #Tombstone for deletion of key if loop hits a TOMBSTONE it keeps searching 
+    TOMBSTONE = object()
+
     def __init__(self, capacity = 8):
         self.capacity = capacity
         self.size = 0
@@ -18,10 +22,22 @@ class HashMap:
     #linear probing and wrap around 
 
     def put(self, key, value):
+        
         if (self.size+1)/self.capacity > 0.7:
-            self.resize()
-
+                    self.resize()
+        
         index = self.hash(key)
+
+        #make put handle tombstones.
+        #reuse deleted indicies
+        firstTombstone = None
+
+        if self.keys[index] is self.TOMBSTONE:
+            if firstTombstone is None:
+                firstTombstone = index
+                
+        
+        
 
         while self.keys[index] is not None:
             #account for wrap around and duplicate keys
@@ -30,6 +46,9 @@ class HashMap:
                 return 
             
             index = (index + 1) % self.capacity
+
+        if firstTombstone is not None:
+            index = firstTombstone
 
         self.keys[index] = key
         self.values[index] = value
@@ -73,5 +92,21 @@ class HashMap:
         for i in range(len(oldKeys)):
             if oldKeys[i] is not None:
                 self.put(oldKeys[i], oldValues[i])
+
+    def delete(self, key):
+        index = self.hash(key)
+        startIndex = index
+
+        while self.keys[index] is not None:
+            if self.keys[index] == key:
+                self.keys[index] = self.TOMBSTONE
+                self.values[index] = None
+                self.size -= 1
+                return 
+
+            index = (index + 1) % self.capacity
+
+            if index == startIndex:
+                return
 
 
