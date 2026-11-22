@@ -32,14 +32,18 @@ class HashMap:
         #reuse deleted indicies
         firstTombstone = None
 
-        if self.keys[index] is self.TOMBSTONE:
-            if firstTombstone is None:
-                firstTombstone = index
-                
+       
         
         
 
         while self.keys[index] is not None:
+            #Check at every index, so it must be inside loop. Do not automatically stop when found because the key could
+            #still exist further down in code
+            if self.keys[index] is self.TOMBSTONE:
+                if firstTombstone is None:
+                    firstTombstone = index
+
+                            
             #account for wrap around and duplicate keys
             if self.keys[index] == key:
                 self.values[index] = value
