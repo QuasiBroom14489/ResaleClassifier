@@ -19,6 +19,8 @@ class HashMap:
 
     def hash(self, key):
         h = 5381
+        #condition stored as ints which messes with ahsh function. convert to string first
+        key = str(key)
         for char in key:
             h = (h * 33 + ord(char)) & 0xFFFFFFFF
         return h % self.capacity

@@ -35,11 +35,21 @@ class AttributeIndex:
                 if i < len(parts):
                     prefix = prefix+ "/" + parts[i]
 
+            #same as by brand check if exists if not add if it does just add the index to the list of vals
             for prefix in prefixes:
                 if prefix in self.by_category:
                     self.by_category.get(prefix).append(index)
                 else:
                     self.by_category.put(prefix, [index])
+
+            condition = row["item_condition_id"]
+
+            if condition in self.by_condition:
+                self.by_condition.get(condition).append(index)
+            else:
+                self.by_condition.put(condition, [index])
+
+            
 
             
 
@@ -54,7 +64,8 @@ if __name__ == "__main__":
     index = AttributeIndex()
     index.build(listings)
 
-    print(index.by_category.get("men/shoes")[:10])
+    print(index.by_condition.get(1)[:10])
+    print(index.by_condition.get(3)[:10])
 
 
             
