@@ -1,5 +1,9 @@
 class HashMap:
 
+    #want to make iterable for search
+    def __contains__(self, item):
+        return self.get(item) is not None
+
     #Tombstone for deletion of key if loop hits a TOMBSTONE it keeps searching 
     TOMBSTONE = object()
 
