@@ -1,3 +1,5 @@
+from bisect import bisect_left, bisect_right
+
 from resale_grader.hashmap import HashMap
 
 
@@ -6,6 +8,7 @@ class AttributeIndex:
         self.by_brand = mapUsed()
         self.by_category = mapUsed()
         self.by_condition = mapUsed()
+        self.by_price = []
 
     def build(self, listings):
         # iterrows allows loop through data frame 1 row at a time
@@ -48,7 +51,14 @@ class AttributeIndex:
             else:
                 self.by_condition[condition] = [index]
 
-    def search(self, brand=None, category=None, condition=None):
+            price = row["price"]
+            self.by_price.append((price, index))
+
+        self.by_price.sort()
+
+    def search(
+        self, brand=None, category=None, condition=None, minPrice=None, maxPrice=None
+    ):
         matches = []
 
         # check if attribute is none, if not add all of the ids to matches
@@ -66,6 +76,24 @@ class AttributeIndex:
         if condition is not None:
             ids = self.by_condition.get(condition, [])
             matches.append(ids)
+
+        # Add Binary search for min and max price
+        # can use python bisect functions
+
+        if minPrice is not None:
+            left = bisect_left(self.by_price, (minPrice, -1))
+        else:
+            left = 0
+
+        if maxPrice is not None:
+            right = bisect_right(self.by_price, (maxPrice, float("inf")))
+        else:
+            right = len(self.by_price)
+
+        priceIds = [listingID for price, listingID in self.by_price[left:right]]
+
+        if minPrice is not None or maxPrice is not None:
+            matches.append(priceIds)
 
         # we now have matces wich contains at most three lists of id "matches" for each respective attribute
         # We sort matches by length because starting with the smallest list makes handling set intersection more efficient
@@ -97,4 +125,3 @@ if __name__ == "__main__":
     for listingID in results[:5]:
         row = listings.iloc[listingID]
         print(row["brand_name"], row["category_name"], row["item_condition_id"])
-

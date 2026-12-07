@@ -15,21 +15,25 @@ class TestAttributeIndex(unittest.TestCase):
                     "brand_name": "Nike",
                     "category_name": "Men/Shoes/Sneakers",
                     "item_condition_id": 1,
+                    "price": 90.0,
                 },
                 {
                     "brand_name": "Adidas",
                     "category_name": "Men/Shoes/Running",
                     "item_condition_id": 2,
+                    "price": 40.0,
                 },
                 {
                     "brand_name": "Nike",
                     "category_name": "Men/Shirts",
                     "item_condition_id": 1,
+                    "price": 50.0,
                 },
                 {
                     "brand_name": "",
                     "category_name": "Kids/Shoes",
                     "item_condition_id": 1,
+                    "price": 20.0,
                 },
             ]
         )
@@ -71,3 +75,23 @@ class TestAttributeIndex(unittest.TestCase):
     def testEmptyBrand(self):
         results = self.index.search(category="Kids/shoes")
         self.assertEqual(results, [3])
+
+    def testPriceIndexSorted(self):
+        prices = [price for price, index in self.index.by_price]
+        self.assertEqual(prices, sorted(prices))
+
+    def testPriceRange(self):
+        results = self.index.search(minPrice=30, maxPrice=50)
+        self.assertEqual(results, [1, 2])
+
+    def testPriceWithBrand(self):
+        results = self.index.search(brand="nike", minPrice=30, maxPrice=60)
+        self.assertEqual(results, [2])
+
+    def testPriceBounds(self):
+        results = self.index.search(minPrice=40, maxPrice=40)
+        self.assertEqual(results, [1])
+
+    def testEmptyBounds(self):
+        results = self.index.search(minPrice=60, maxPrice=80)
+        self.assertEqual(results, [])
