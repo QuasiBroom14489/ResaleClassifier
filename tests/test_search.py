@@ -99,3 +99,51 @@ class TestAttributeIndex(unittest.TestCase):
     def testNoFilters(self):
         with self.assertRaises(ValueError):
             self.index.search()
+
+    def testSearchStats(self):
+        stats = self.index.searchStats(brand="Nike")
+
+        expected = {
+            "Count": 2,
+            "Median": 70,
+            "25th Percentile": 60,
+            "75th Percentile": 80,
+            "Minimum": 50,
+            "Maximum": 90,
+        }
+
+        self.assertEqual(stats, expected)
+
+    def testSearchStatsEmpty(self):
+        stats = self.index.searchStats(brand="UnknownBrand")
+
+        expected = {
+            "Count": 0,
+            "Median": None,
+            "25th Percentile": None,
+            "75th Percentile": None,
+            "Minimum": None,
+            "Maximum": None,
+        }
+
+        self.assertEqual(stats, expected)
+
+    def testSearchStatsPriceRange(self):
+        stats = self.index.searchStats(minPrice=30, maxPrice=60)
+
+        expected = {
+            "Count": 2,
+            "Median": 45,
+            "25th Percentile": 42.5,
+            "75th Percentile": 47.5,
+            "Minimum": 40,
+            "Maximum": 50,
+        }
+
+        self.assertEqual(stats, expected)
+
+    def testSearchStatsNotBuilt(self):
+        index = AttributeIndex()
+
+        with self.assertRaises(ValueError):
+            index.searchStats(brand="Nike")

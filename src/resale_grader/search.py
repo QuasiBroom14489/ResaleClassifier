@@ -2,6 +2,7 @@ from bisect import bisect_left, bisect_right
 from re import match
 
 from resale_grader.hashmap import HashMap
+from resale_grader.pricing import priceStats
 
 
 class AttributeIndex:
@@ -10,8 +11,10 @@ class AttributeIndex:
         self.by_category = mapUsed()
         self.by_condition = mapUsed()
         self.by_price = []
+        self.listings = None
 
     def build(self, listings):
+        self.listings = listings
         # iterrows allows loop through data frame 1 row at a time
         for index, row in listings.iterrows():
             # strip and to lower so that brand names that have trailing spaces or different capitalization are still same
@@ -113,6 +116,21 @@ class AttributeIndex:
             result.intersection_update(l)
 
         return sorted(result)
+
+    def searchStats(
+        self, brand=None, category=None, condition=None, minPrice=None, maxPrice=None
+    ):
+        # self.listings already initialized none in init
+        if self.listings is None:
+            raise ValueError("Index not build")
+
+        results = self.search(brand, category, condition, minPrice, maxPrice)
+        prices = []
+
+        for listingID in results:
+            prices.append(self.listings.iloc[listingID]["price"])
+
+        return priceStats(prices)
 
 
 if __name__ == "__main__":
