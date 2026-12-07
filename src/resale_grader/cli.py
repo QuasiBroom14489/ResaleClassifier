@@ -1,6 +1,7 @@
 import argparse
 
 from resale_grader.data import loadListings
+from resale_grader.pricing import priceStats
 from resale_grader.search import AttributeIndex
 
 
@@ -59,17 +60,36 @@ def main():
             parser.error("Minimum price cannot exceed maximum price")
 
     if args.min_price is not None and args.min_price < 0:
-        parser.error("Prices must be greater than 0")
+        parser.error("Prices must be positive")
 
     if args.max_price is not None and args.max_price < 0:
-        parser.error("Prices must be greater than 0")
+        parser.error("Prices must be positive")
 
     if args.limit < 1:
         parser.error("Limit must be at least 1")
 
     if all(f is None for f in filters):
         parser.error("At least one search filter required")
-    print(args)
+
+    # load the listings
+    listings = loadListings(args.data)
+
+    index = AttributeIndex()
+    index.build(listings)
+
+    results = index.search(
+        args.brand, args.category, args.condition, args.min_price, args.max_price
+    )
+
+    prices = []
+
+    for r in results:
+        prices.append(listings.iloc[r]["price"])
+
+    stats = priceStats(prices)
+
+    print("Total matches:", len(results))
+    print(stats)
 
 
 if __name__ == "__main__":
