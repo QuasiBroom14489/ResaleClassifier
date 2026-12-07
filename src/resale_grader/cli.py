@@ -81,6 +81,12 @@ def main():
         args.brand, args.category, args.condition, args.min_price, args.max_price
     )
 
+    # sort listings from cheapest to most expensive
+    results.sort(key=lambda listingID: listings.iloc[listingID]["price"])
+
+    # results needs to be shortened to the limit
+    limitResults = results[: args.limit]
+
     prices = []
 
     for r in results:
@@ -88,8 +94,29 @@ def main():
 
     stats = priceStats(prices)
 
-    print("Total matches:", len(results))
-    print(stats)
+    print("\nSearch Statistics")
+    print("-------------------------")
+
+    for key, value in stats.items():
+        if value is None:
+            print(f"{key}: N/A")
+        elif key == "Count":
+            print(f"{key}: {value}")
+        else:
+            print(f"{key}: ${value:.2f}")
+
+    print("\nListings")
+    print("-------------------------")
+
+    for listingID in limitResults:
+        row = listings.iloc[listingID]
+
+        print(f"Name: {row['name']}")
+        print(f"Brand: {row['brand_name']}")
+        print(f"Category: {row['category_name']}")
+        print(f"Condition: {row['item_condition_id']}")
+        print(f"Price: ${row['price']:.2f}")
+        print("-------------------------")
 
 
 if __name__ == "__main__":
