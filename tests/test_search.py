@@ -95,3 +95,7 @@ class TestAttributeIndex(unittest.TestCase):
     def testEmptyBounds(self):
         results = self.index.search(minPrice=60, maxPrice=80)
         self.assertEqual(results, [])
+
+    def testNoFilters(self):
+        with self.assertRaises(ValueError):
+            self.index.search()

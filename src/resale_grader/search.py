@@ -1,4 +1,5 @@
 from bisect import bisect_left, bisect_right
+from re import match
 
 from resale_grader.hashmap import HashMap
 
@@ -80,31 +81,35 @@ class AttributeIndex:
         # Add Binary search for min and max price
         # can use python bisect functions
 
-        if minPrice is not None:
-            left = bisect_left(self.by_price, (minPrice, -1))
-        else:
-            left = 0
-
-        if maxPrice is not None:
-            right = bisect_right(self.by_price, (maxPrice, float("inf")))
-        else:
-            right = len(self.by_price)
-
-        priceIds = [listingID for price, listingID in self.by_price[left:right]]
-
         if minPrice is not None or maxPrice is not None:
+            if minPrice is not None:
+                left = bisect_left(self.by_price, (minPrice, -1))
+            else:
+                left = 0
+
+            if maxPrice is not None:
+                right = bisect_right(self.by_price, (maxPrice, float("inf")))
+            else:
+                right = len(self.by_price)
+
+            priceIds = [listingID for price, listingID in self.by_price[left:right]]
+
             matches.append(priceIds)
 
-        # we now have matces wich contains at most three lists of id "matches" for each respective attribute
+        # we now have matces wich contains at most four lists of id "matches" for each respective attribute
         # We sort matches by length because starting with the smallest list makes handling set intersection more efficient
         # ex: len(matches[condition]) = 50,000. len(matches[brand]) = 2000 len(matches[category]) = 300
         # there can at most be 300 elements in the intersection so start with category attribute
+        if not matches:
+            raise ValueError("At least one search filter is required")
+
         matches.sort(key=len)
         result = set(matches[0])
 
         # intersection_update modifies set to only keep elements shared with other set
+        # index 0 already processed so start at 1
 
-        for l in matches:
+        for l in matches[1:]:
             result.intersection_update(l)
 
         return sorted(result)
