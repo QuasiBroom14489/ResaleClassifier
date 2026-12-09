@@ -21,5 +21,54 @@ def measureTime(function, *args, **kwargs):
     return statistics.median(times)
 
 
+def benchmarkSearch():
+    datasets = ["data/subset_10k.tsv", "data/subset_100k.tsv"]
+
+    queries = [
+        {"brand": "Nike"},
+        {"category": "Men/Shoes"},
+        {"condition": 1},
+        {"minPrice": 20, "maxPrice": 50},
+        {"brand": "Nike", "maxPrice": 50},
+        {"brand": "Nike", "category": "Men/Shoes"},
+    ]
+
+    # query = {"brand": "Nike", "maxPrice": 50}
+    # index.search(**query)
+    # is the same as
+    # index.search(brand="Nike", maxPrice=50)
+    for dataPath in datasets:
+        print(f"Loading {dataPath}", flush=True)
+
+        listings = loadListings(dataPath)
+
+        print("Building index...", flush=True)
+        index = AttributeIndex()
+        index.build(listings)
+        print("Index Built Successfully", flush=True)
+
+        print(f"\nDataset size: {len(listings)}")
+
+        for query in queries:
+            # verify both search methods return the same results
+            indexedResults = index.search(**query)
+            linearResults = searchLinear(listings, **query)
+
+            assert indexedResults == linearResults
+
+            # measure execution time of both search methods
+            indexedTime = measureTime(index.search, **query)
+            linearTime = measureTime(searchLinear, listings, **query)
+
+            # calculate how many times faster indexed search is
+            speedup = linearTime / indexedTime
+
+            print(f"\nQuery: {query}")
+            print(f"Matches: {len(indexedResults)}")
+            print(f"Indexed time: {indexedTime:.6f}s")
+            print(f"Linear time: {linearTime:.6f}s")
+            print(f"Speedup: {speedup:.2f}x")
+
+
 if __name__ == "__main__":
-    print(measureTime(time.sleep, 0.1))
+    benchmarkSearch()
