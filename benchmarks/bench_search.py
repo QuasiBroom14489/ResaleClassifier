@@ -45,6 +45,11 @@ def benchmarkSearch():
         print("Building index...", flush=True)
         index = AttributeIndex()
         index.build(listings)
+
+        # Build with other functions for comparisoon
+        dictIndex = AttributeIndex(mapUsed=dict)
+        dictIndex.build(listings)
+
         print("Index Built Successfully", flush=True)
 
         print(f"\nDataset size: {len(listings)}")
@@ -53,21 +58,27 @@ def benchmarkSearch():
             # verify both search methods return the same results
             indexedResults = index.search(**query)
             linearResults = searchLinear(listings, **query)
+            dictResults = dictIndex.search(**query)
 
+            assert indexedResults == dictResults
             assert indexedResults == linearResults
 
             # measure execution time of both search methods
             indexedTime = measureTime(index.search, **query)
             linearTime = measureTime(searchLinear, listings, **query)
+            dictTime = measureTime(dictIndex.search, **query)
 
             # calculate how many times faster indexed search is
             speedup = linearTime / indexedTime
+            dictSpeedup = indexedTime / dictTime
 
             print(f"\nQuery: {query}")
             print(f"Matches: {len(indexedResults)}")
             print(f"Indexed time: {indexedTime:.6f}s")
             print(f"Linear time: {linearTime:.6f}s")
-            print(f"Speedup: {speedup:.2f}x")
+            print(f"Python dict time: {dictTime:.6f}s")
+            print(f"Speedup | Indexed vs linear : {speedup:.2f}x")
+            print(f"Speedup | dict vs AttributeIndex: {dictSpeedup:.2f}x")
 
 
 if __name__ == "__main__":
