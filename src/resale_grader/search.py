@@ -133,6 +133,56 @@ class AttributeIndex:
         return priceStats(prices)
 
 
+# search until found all the way through list  O(n)
+def searchLinear(
+    listings, brand=None, category=None, condition=None, minPrice=None, maxPrice=None
+):
+
+    filters = [brand, category, condition, minPrice, maxPrice]
+
+    if all(f is None for f in filters):
+        raise ValueError("At least one search filter required")
+
+    results = []
+
+    if category is not None:
+        category = category.strip().lower()
+
+    if brand is not None:
+        brand = brand.strip().lower()
+
+    for listingID, row in listings.iterrows():
+        if brand is not None:
+            rowBrand = row["brand_name"].strip().lower()
+
+            if not rowBrand or rowBrand != brand:
+                continue
+
+        if condition is not None:
+            if row["item_condition_id"] != condition:
+                continue
+
+        if category is not None:
+            rowCategory = row["category_name"].strip().lower()
+            searchCategory = category
+            if not (
+                rowCategory == searchCategory
+                or rowCategory.startswith(searchCategory + "/")
+            ):
+                continue
+
+        price = row["price"]
+
+        if minPrice is not None and price < minPrice:
+            continue
+        if maxPrice is not None and price > maxPrice:
+            continue
+
+        results.append(listingID)
+
+    return results
+
+
 if __name__ == "__main__":
     from resale_grader.data import loadListings
 

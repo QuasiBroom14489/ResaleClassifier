@@ -3,7 +3,7 @@ import unittest
 
 import pandas as pd
 
-from resale_grader.search import AttributeIndex
+from resale_grader.search import AttributeIndex, searchLinear
 
 
 class TestAttributeIndex(unittest.TestCase):
@@ -147,3 +147,52 @@ class TestAttributeIndex(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             index.searchStats(brand="Nike")
+
+    def testLinearBrand(self):
+        indexed = self.index.search(brand="Nike")
+        linear = searchLinear(self.listings, brand="Nike")
+
+        self.assertEqual(indexed, linear)
+
+    def testLinearCategory(self):
+        indexed = self.index.search(category="Men/Shoes")
+        linear = searchLinear(self.listings, category="Men/Shoes")
+
+        self.assertEqual(indexed, linear)
+
+    def testLinearCondition(self):
+        indexed = self.index.search(condition=1)
+        linear = searchLinear(self.listings, condition=1)
+
+        self.assertEqual(linear, indexed)
+
+    def testLinearPriceRange(self):
+        indexed = self.index.search(minPrice=30, maxPrice=60)
+        linear = searchLinear(self.listings, minPrice=30, maxPrice=60)
+
+        self.assertEqual(indexed, linear)
+
+    def testLinearMultipleFilters(self):
+        indexed = self.index.search(brand="Nike", condition=1, maxPrice=60)
+        linear = searchLinear(self.listings, brand="Nike", condition=1, maxPrice=60)
+
+        self.assertEqual(indexed, linear)
+
+    def testLinearUnknownBrand(self):
+        indexed = self.index.search(brand="UnknownBrand")
+        linear = searchLinear(self.listings, brand="UnknownBrand")
+
+        self.assertEqual(indexed, linear)
+
+    def testLinearEmptyBrand(self):
+        self.assertEqual(searchLinear(self.listings, brand=""), [])
+
+    def testLinearCaseSensitivity(self):
+        self.assertEqual(
+            searchLinear(self.listings, brand="NIKE"),
+            searchLinear(self.listings, brand="Nike"),
+        )
+
+    def testLinearNoFilters(self):
+        with self.assertRaises(ValueError):
+            searchLinear(self.listings)
