@@ -3,6 +3,7 @@ import statistics
 import time
 
 from resale_grader.data import loadListings
+from resale_grader.hashmap import HashMap
 from resale_grader.search import AttributeIndex, searchLinear
 
 
@@ -19,6 +20,14 @@ def measureTime(function, *args, **kwargs):
         times.append(end - start)
 
     return statistics.median(times)
+
+
+# creates a fresh index for each benchmark repetition
+def buildIndex(listings, mapUsed):
+    index = AttributeIndex(mapUsed=mapUsed)
+    index.build(listings)
+
+    return index
 
 
 def benchmarkSearch():
@@ -41,6 +50,13 @@ def benchmarkSearch():
         print(f"Loading {dataPath}", flush=True)
 
         listings = loadListings(dataPath)
+
+        # measure build time seperatly once hash is built retreival is O(n) but building the index has cost
+        customBuildTime = measureTime(buildIndex, listings, HashMap)
+        dictBuildTime = measureTime(buildIndex, listings, dict)
+
+        print(f"Custom attribute index build time: {customBuildTime:.6f}s")
+        print(f"Dict build time: {dictBuildTime:.6f}s")
 
         print("Building index...", flush=True)
         index = AttributeIndex()
