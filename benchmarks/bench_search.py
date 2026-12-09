@@ -1,4 +1,5 @@
 import csv
+import random
 import statistics
 import time
 
@@ -30,17 +31,41 @@ def buildIndex(listings, mapUsed):
     return index
 
 
+# generates the same random queries every time using a fixed seed
+def generateQueries():
+    ran = random.Random(42)
+
+    brands = ["Nike", "Adidas", "Apple", "Puma", "Sony"]
+    categories = ["Men", "Women", "Electronics", "Kids", "Men/Shoes"]
+
+    queries = []
+
+    for i in range(10):
+        queries.append({"brand": ran.choice(brands)})
+
+    for i in range(10):
+        queries.append({"category": ran.choice(categories)})
+
+    for i in range(10):
+        queries.append({"condition": ran.randint(1, 5)})
+
+    for i in range(10):
+        minimum = ran.randint(0, 50)
+        maximum = minimum + ran.randint(10, 100)
+
+        queries.append({"minPrice": minimum, "maxPrice": maximum})
+
+    for _ in range(10):
+        queries.append({"brand": ran.choice(brands), "maxPrice": ran.randint(20, 100)})
+
+    return queries
+
+
 def benchmarkSearch():
+    benchmarkResults = []
     datasets = ["data/subset_10k.tsv", "data/subset_100k.tsv"]
 
-    queries = [
-        {"brand": "Nike"},
-        {"category": "Men/Shoes"},
-        {"condition": 1},
-        {"minPrice": 20, "maxPrice": 50},
-        {"brand": "Nike", "maxPrice": 50},
-        {"brand": "Nike", "category": "Men/Shoes"},
-    ]
+    queries = generateQueries()
 
     # query = {"brand": "Nike", "maxPrice": 50}
     # index.search(**query)
@@ -88,13 +113,33 @@ def benchmarkSearch():
             speedup = linearTime / indexedTime
             dictSpeedup = indexedTime / dictTime
 
-            print(f"\nQuery: {query}")
-            print(f"Matches: {len(indexedResults)}")
-            print(f"Indexed time: {indexedTime:.6f}s")
-            print(f"Linear time: {linearTime:.6f}s")
-            print(f"Python dict time: {dictTime:.6f}s")
-            print(f"Speedup | Indexed vs linear : {speedup:.2f}x")
-            print(f"Speedup | dict vs AttributeIndex: {dictSpeedup:.2f}x")
+            benchmarkResults.append(
+                {
+                    "datasetSize": len(listings),
+                    "query": str(query),
+                    "matches": len(indexedResults),
+                    "linearTime": linearTime,
+                    "customTime": indexedTime,
+                    "dictTime": dictTime,
+                    "customBuildTime": customBuildTime,
+                    "dictBuildTime": dictBuildTime,
+                    "speedup": speedup,
+                    "dictSpeedup": dictSpeedup,
+                }
+            )
+
+            with open("benchmarks/results/search_results.csv", "w", newline="") as file:
+                writer = csv.DictWriter(file, fieldnames=benchmarkResults[0].keys())
+                writer.writeheader()
+                writer.writerows(benchmarkResults)
+
+            # print(f"\nQuery: {query}")
+            # print(f"Matches: {len(indexedResults)}")
+            # print(f"Indexed time: {indexedTime:.6f}s")
+            # print(f"Linear time: {linearTime:.6f}s")
+            # print(f"Python dict time: {dictTime:.6f}s")
+            # print(f"Speedup | Indexed vs linear : {speedup:.2f}x")
+            # print(f"Speedup | dict vs AttributeIndex: {dictSpeedup:.2f}x")
 
 
 if __name__ == "__main__":
