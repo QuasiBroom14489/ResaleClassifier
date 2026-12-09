@@ -1,0 +1,33 @@
+# specifies the tools used to build the python package
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+# general information about the project
+[project]
+name = "resale-classifier"
+version = "1.0.0"
+description = "Attribute indexed resale listing search engine"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    { name = "Zane Johnson" }
+]
+
+# packages required to run the search engine
+dependencies = [
+    "pandas",
+    "numpy"
+]
+
+# optional dependencies used for benchmarking and development
+[project.optional-dependencies]
+dev = ["matplotlib"]
+
+# allows the CLI to be called directly from the terminal
+[project.scripts]
+resale = "resale_grader.cli:main"
+
+# tells setuptools where the source code is located
+[tool.setuptools.packages.find]
+where = ["src"]
